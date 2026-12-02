@@ -7857,3 +7857,33 @@ body[data-page="programs"] .calc-chips {
     order: -1;
   }
 }
+
+/* Plain headings: no gold underline bar. Course numbers are a small quiet label instead of big outlined digits. */
+.title-line {
+  padding-bottom: 10px;
+}
+
+.title-line::after,
+.sec-head.center .title-line::after,
+.is-visible .title-line::after,
+.title-line.is-visible::after {
+  content: none;
+}
+
+.course-card .course-num,
+.course-card:hover .course-num {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border: 1px solid rgba(19, 26, 62, 0.14);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  color: #667085;
+  -webkit-text-stroke: 0;
+  background: transparent;
+  transition: none;
+}
