@@ -7887,3 +7887,122 @@ body[data-page="programs"] .calc-chips {
   background: transparent;
   transition: none;
 }
+
+/* Lead forms: spam-trap field, status messages */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-error {
+  display: none;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  background: rgba(200, 50, 40, 0.08);
+  color: #b3261e;
+}
+
+.form-success a,
+.form-error a {
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.ft-form-msg {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ft-form-msg a {
+  font-weight: 700;
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+.ft-form-msg.is-error {
+  color: #ffb4a8;
+}
+
+/* ==========================================================================
+   Forms: even spacing, 16px text on phones (stops iPhone zoom-on-tap), full-width buttons
+   ========================================================================== */
+.form-row {
+  margin-bottom: 16px;
+}
+
+.form-row .field {
+  margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .form-card .field input,
+  .form-card .field select,
+  .form-card .field textarea,
+  .ft-form input,
+  .ft-form select,
+  .ft-form textarea {
+    font-size: 16px;
+  }
+
+  .form-card .field input,
+  .form-card .field select {
+    min-height: 52px;
+  }
+
+  .form-card button[type="submit"] {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form-card {
+    padding: 28px 20px;
+  }
+}
+
+/* Contact page on small phones: columns may shrink below their content, long email/address text wraps */
+.contact-pro > * {
+  min-width: 0;
+}
+
+.c-card > div {
+  min-width: 0;
+}
+
+.c-card p,
+.c-card a {
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 1050px) {
+  .contact-pro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 400px) {
+  .c-card {
+    gap: 14px;
+    padding: 18px 16px;
+  }
+
+  .c-card p,
+  .c-card a {
+    font-size: 15px;
+  }
+
+  .c-card i {
+    flex-basis: 44px;
+    height: 44px;
+  }
+
+  .form-card {
+    padding: 26px 18px;
+  }
+}

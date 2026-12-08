@@ -1,3 +1,41 @@
+// Lead capture (Google Sheet + email): paste the Apps Script Web app URL (it ends in /exec) between the quotes.
+// While it is empty the forms keep the old behaviour and simply open WhatsApp.
+const LEADS_URL = "https://script.google.com/macros/s/AKfycbzLM6NmO61-8AgFkfCrMekby8Qgw0kyciIAvG2y3qt1PAueqRcjp5nkL9jLpPV1GVRd8g/exec";
+const WA_NUMBER = "919831352591";
+
+window.MSLeads = {
+  enabled: LEADS_URL !== "",
+  whatsappUrl: function (text) {
+    return "https://wa.me/" + WA_NUMBER + (text ? "?text=" + encodeURIComponent(text) : "");
+  },
+  // Posts one enquiry to the Google Apps Script. Resolves on success, rejects if it could not be saved.
+  send: async function (fields) {
+    const body = new URLSearchParams(Object.assign({ page: location.pathname.split("/").pop() || "index.html" }, fields));
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 20000);
+    try {
+      const res = await fetch(LEADS_URL, { method: "POST", body: body, signal: ctrl.signal });
+      const out = await res.json();
+      if (!out || out.ok !== true) throw new Error((out && out.error) || "Request failed");
+      return out;
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+  // Writes "text + WhatsApp link" into a status element without using innerHTML
+  say: function (el, text, linkLabel, waText, isError) {
+    el.textContent = text + " ";
+    const a = document.createElement("a");
+    a.href = this.whatsappUrl(waText);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = linkLabel;
+    el.appendChild(a);
+    el.classList.toggle("is-error", !!isError);
+    el.style.display = "block";
+  }
+};
+
 (function () {
   const page = document.body.dataset.page || "";
   const isHome = page === "home";
@@ -146,6 +184,7 @@
               <option>Women Investor Program</option>
               <option>Free Consultation</option>
             </select>
+            <div class="hp-field" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
             <button type="submit">Send <i class="bi bi-arrow-right"></i></button>
           </form>
         </div>
@@ -193,9 +232,16 @@
   if (headerMount) headerMount.innerHTML = header;
   if (footerMount) footerMount.innerHTML = footer;
 
-  // Footer enquiry: no backend, so hand the details to WhatsApp as a ready-to-send message.
+  // Footer enquiry: saved to the Google Sheet + emailed; falls back to WhatsApp until LEADS_URL is set.
   const footerForm = document.getElementById("footerEnquiry");
   if (footerForm) {
+    const statusEl = document.createElement("p");
+    statusEl.className = "ft-form-msg";
+    statusEl.setAttribute("role", "status");
+    statusEl.setAttribute("aria-live", "polite");
+    statusEl.style.display = "none";
+    footerForm.insertAdjacentElement("afterend", statusEl);
+
     footerForm.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!footerForm.checkValidity()) {
@@ -203,15 +249,47 @@
         return;
       }
       const data = new FormData(footerForm);
-      const text = [
-        "Hello Maya ji, I'd like to know more.",
-        "Name: " + data.get("name").trim(),
-        "Phone: " + data.get("phone").trim(),
-        data.get("email").trim() ? "Email: " + data.get("email").trim() : "",
-        data.get("interest") ? "Interested in: " + data.get("interest") : "",
-      ].filter(Boolean).join("\n");
-      window.open("https://wa.me/919831352591?text=" + encodeURIComponent(text), "_blank", "noopener");
-      footerForm.reset();
+      if (data.get("website")) {
+        footerForm.reset();
+        return;
+      }
+      const name = data.get("name").trim();
+      const phone = data.get("phone").trim();
+      const email = data.get("email").trim();
+      const interest = data.get("interest") || "";
+
+      if (!window.MSLeads.enabled) {
+        const text = [
+          "Hello Maya ji, I'd like to know more.",
+          "Name: " + name,
+          "Phone: " + phone,
+          email ? "Email: " + email : "",
+          interest ? "Interested in: " + interest : "",
+        ].filter(Boolean).join("\n");
+        window.open(window.MSLeads.whatsappUrl(text), "_blank", "noopener");
+        footerForm.reset();
+        return;
+      }
+
+      const btn = footerForm.querySelector('button[type="submit"]');
+      const label = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      statusEl.style.display = "none";
+      window.MSLeads.send({ source: "Footer enquiry", name: name, phone: phone, email: email, course: interest })
+        .then(function () {
+          footerForm.reset();
+          window.MSLeads.say(statusEl, "Thank you! We have received your details and will call you back soon.",
+            "Chat on WhatsApp", "Hello Maya ji, I just sent an enquiry from your website.", false);
+        })
+        .catch(function () {
+          window.MSLeads.say(statusEl, "Sorry, we could not send that. Please message us on WhatsApp instead.",
+            "Open WhatsApp", "Hello Maya ji, I'd like to know more. My name is " + name + ", phone " + phone + ".", true);
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.innerHTML = label;
+        });
     });
   }
 

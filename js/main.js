@@ -313,21 +313,57 @@
         form.reportValidity();
         return;
       }
-      // No backend: hand the enquiry to WhatsApp as a ready-to-send message.
       const data = new FormData(form);
-      const text = [
-        "Hello Maya ji, I'd like to know more.",
-        "Name: " + data.get("name").trim(),
-        "Phone: " + data.get("phone").trim(),
-        "Email: " + data.get("email").trim(),
-        "Course: " + data.get("program"),
-        "Message: " + data.get("message").trim(),
-      ].join("\n");
-      window.open("https://wa.me/919831352591?text=" + encodeURIComponent(text), "_blank", "noopener");
+      if (data.get("website")) {
+        form.reset();
+        return;
+      }
+      const name = data.get("name").trim();
+      const phone = data.get("phone").trim();
+      const email = data.get("email").trim();
+      const course = data.get("program");
+      const message = data.get("message").trim();
       const success = document.getElementById("formSuccess");
-      success.textContent = "Thank you. WhatsApp has opened with your enquiry. Just press send.";
-      success.style.display = "block";
-      form.reset();
+      const failure = document.getElementById("formError");
+
+      // Until the Google Sheet URL is set, hand the enquiry to WhatsApp as a ready-to-send message.
+      if (!window.MSLeads || !window.MSLeads.enabled) {
+        const text = [
+          "Hello Maya ji, I'd like to know more.",
+          "Name: " + name,
+          "Phone: " + phone,
+          "Email: " + email,
+          "Course: " + course,
+          "Message: " + message,
+        ].join("\n");
+        window.open("https://wa.me/919831352591?text=" + encodeURIComponent(text), "_blank", "noopener");
+        success.textContent = "Thank you. WhatsApp has opened with your enquiry. Just press send.";
+        success.style.display = "block";
+        form.reset();
+        return;
+      }
+
+      const btn = form.querySelector('button[type="submit"]');
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      success.style.display = "none";
+      if (failure) failure.style.display = "none";
+      window.MSLeads.send({ source: "Contact page enquiry", name: name, phone: phone, email: email, course: course, message: message })
+        .then(function () {
+          form.reset();
+          window.MSLeads.say(success, "Thank you. Your enquiry has been received and our team will call you back shortly.",
+            "Chat on WhatsApp", "Hello Maya ji, I just sent an enquiry from your website.", false);
+        })
+        .catch(function () {
+          const box = failure || success;
+          window.MSLeads.say(box, "Sorry, we could not send your enquiry. Please message us on WhatsApp instead.",
+            "Open WhatsApp", "Hello Maya ji, I'd like to know more. My name is " + name + ", phone " + phone + ". Course: " + course + ".", true);
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.textContent = label;
+        });
     });
 
     // Auto-select course from URL parameter (?course=...) and smooth scroll to form
