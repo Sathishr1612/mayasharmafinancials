@@ -8006,3 +8006,34 @@ body[data-page="programs"] .calc-chips {
     padding: 26px 18px;
   }
 }
+
+/* Join today buttons: green */
+.pay-btn,
+.cl-card.is-top .pay-btn {
+  background: var(--green);
+  color: var(--white);
+}
+
+.pay-btn:hover,
+.pay-btn:focus-visible,
+.cl-card.is-top .pay-btn:hover,
+.cl-card.is-top .pay-btn:focus-visible {
+  background: #0f6b49;
+  color: var(--white);
+}
+
+/* Module "Pay ₹…" buttons: same green as the Join today buttons */
+.pay-chip {
+  background: var(--green);
+  color: var(--white);
+}
+
+.pay-chip i {
+  opacity: 1;
+}
+
+.pay-chip:hover,
+.pay-chip:focus-visible {
+  background: #0f6b49;
+  color: var(--white);
+}
