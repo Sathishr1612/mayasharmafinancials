@@ -8037,3 +8037,37 @@ body[data-page="programs"] .calc-chips {
   background: #0f6b49;
   color: var(--white);
 }
+
+/* Certification cards: all three share the same white card (no dark Level 3 variant) */
+.cl-card.is-top {
+  background: var(--white);
+  border-color: rgba(19, 26, 62, 0.08);
+}
+
+.cl-card.is-top .cl-level {
+  background: rgba(252, 201, 5, 0.25);
+}
+
+.cl-card.is-top h3,
+.cl-card.is-top .cl-foot,
+.cl-card.is-top .cl-buy strong {
+  color: var(--brand-navy);
+}
+
+.cl-card.is-top p,
+.cl-card.is-top .buy-price small {
+  color: #667085;
+}
+
+.cl-card.is-top .cl-foot {
+  border-top-color: rgba(19, 26, 62, 0.08);
+}
+
+.cl-card.is-top .cl-foot i {
+  color: #b38600;
+}
+
+.cl-card.is-top .pay-btn {
+  background: var(--green);
+  color: var(--white);
+}
